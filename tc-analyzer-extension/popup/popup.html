@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TC Shield</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 320px;
+      min-height: 400px;
+      background: #0f172a;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .header-logo { font-size: 28px; }
+
+    .header-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .status-section {
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      flex-shrink: 0;
+    }
+
+    .status-dot.inactive {
+      background: #64748b;
+      box-shadow: none;
+    }
+
+    .status-text {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .status-text strong {
+      color: #e2e8f0;
+      font-weight: 600;
+      display: block;
+      font-size: 13px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .api-section { margin-bottom: 16px; }
+
+    .api-input-wrap {
+      position: relative;
+    }
+
+    .api-input {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 10px 40px 10px 12px;
+      color: #e2e8f0;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .api-input:focus {
+      border-color: #3b82f6;
+    }
+
+    .api-input::placeholder {
+      color: #475569;
+    }
+
+    .toggle-visibility {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 4px;
+    }
+
+    .save-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.2s;
+    }
+
+    .save-btn:hover {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      transform: translateY(-1px);
+    }
+
+    .save-btn:active {
+      transform: none;
+    }
+
+    .scan-btn {
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 10px;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 16px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .scan-btn:hover {
+      background: rgba(255,255,255,0.13);
+    }
+
+    .stats-section {
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #22c55e;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; }
+    .toast.error { background: #ef4444; }
+
+    .groq-link {
+      font-size: 11px;
+      color: #3b82f6;
+      text-decoration: none;
+      display: block;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .groq-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-logo">🛡️</div>
+    <div class="header-text">
+      <h1>TC Shield</h1>
+      <p>Terms & Cookie Analyzer</p>
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div class="status-section" id="statusSection">
+    <div class="status-dot" id="statusDot"></div>
+    <div class="status-text">
+      <strong id="statusTitle">Active - Ready to scan</strong>
+      <span id="statusSub">All websites la protect பண்றேன்</span>
+    </div>
+  </div>
+
+  <!-- Manual Scan -->
+  <button class="scan-btn" id="scanBtn">
+    🔍 இந்த page scan பண்ணு / Scan This Page
+  </button>
+
+  <!-- API Key -->
+  <div class="api-section">
+    <div class="section-label">Groq API Key</div>
+    <div class="api-input-wrap">
+      <input
+        type="password"
+        class="api-input"
+        id="apiKeyInput"
+        placeholder="gsk_xxxxxxxxxxxxxxxxxxxxxxxx"
+      />
+      <button class="toggle-visibility" id="toggleVisibility">👁️</button>
+    </div>
+    <button class="save-btn" id="saveBtn">💾 Save API Key</button>
+    <a href="https://console.groq.com/keys" target="_blank" class="groq-link">
+      → Free API key எடு (console.groq.com)
+    </a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-section">
+    <div class="section-label">📊 Statistics</div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-num" id="totalScans">0</span>
+        <div class="stat-label">Total Scans</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" id="blocked">0</span>
+        <div class="stat-label">Cancelled</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" id="avgScore">—</span>
+        <div class="stat-label">Avg Score</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
